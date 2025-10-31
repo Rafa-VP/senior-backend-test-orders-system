@@ -1,0 +1,41 @@
+openapi: 3.0.3
+info:
+  title: Lambda Orchestrator
+  version: 1.0.0
+servers:
+  - url: http://localhost:3003/dev
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+paths:
+  /orchestrator/create-and-confirm-order:
+    post:
+      summary: Create and confirm order (orchestrates services)
+      security: [ { bearerAuth: [] } ]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [customer_id, items, idempotency_key]
+              properties:
+                customer_id: { type: integer }
+                items:
+                  type: array
+                  items:
+                    type: object
+                    required: [product_id, qty]
+                    properties:
+                      product_id: { type: integer }
+                      qty: { type: integer, minimum: 1 }
+                idempotency_key: { type: string }
+                correlation_id: { type: string, nullable: true }
+      responses:
+        '201': { description: Created and confirmed }
+        '400': { description: Validation error }
+        '500': { description: Failure in orchestration }
+
