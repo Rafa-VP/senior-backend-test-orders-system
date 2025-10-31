@@ -1,0 +1,15 @@
+const path = require('path');
+
+// Register ts-node to handle TypeScript migrations and seeders
+require('ts-node').register({
+  transpileOnly: true,
+  compilerOptions: {
+    module: 'commonjs',
+  }
+});
+
+module.exports = {
+  'config': path.resolve('config', 'database.js'),
+  'migrations-path': path.resolve('db', 'migrations'),
+  'seeders-path': path.resolve('db', 'seeders'),
+};

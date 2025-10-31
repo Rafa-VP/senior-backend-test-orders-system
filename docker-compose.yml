@@ -1,0 +1,40 @@
+services:
+  customers-api:
+    build:
+      context: ./customers-api
+      dockerfile: Dockerfile
+    container_name: customers-api
+    restart: always
+    ports:
+      - "3001:3001"
+    environment:
+      - PORT=3001
+      - DATABASE_HOST=${DATABASE_HOST}
+      - DATABASE_PORT=${DATABASE_PORT:-3306}
+      - DATABASE_USER=${DATABASE_USER}
+      - DATABASE_PASSWORD=${DATABASE_PASSWORD}
+      - DATABASE_NAME=${DATABASE_NAME:-b2b_orders_db}
+      - JWT_SECRET=${JWT_SECRET:-supersecret}
+    # No bind mounts in production to avoid masking /app/dist
+
+  orders-api:
+    build:
+      context: ./orders-api
+      dockerfile: Dockerfile
+    container_name: orders-api
+    restart: always
+    ports:
+      - "3002:3002"
+    environment:
+      - PORT=3002
+      - DATABASE_HOST=${DATABASE_HOST}
+      - DATABASE_PORT=${DATABASE_PORT:-3306}
+      - DATABASE_USER=${DATABASE_USER}
+      - DATABASE_PASSWORD=${DATABASE_PASSWORD}
+      - DATABASE_NAME=${DATABASE_NAME:-b2b_orders_db}
+      - JWT_SECRET=${JWT_SECRET:-supersecret}
+      - CUSTOMERS_INTERNAL_BASE=http://customers-api:3001/internal
+    depends_on:
+      customers-api:
+        condition: service_started
+    # No bind mounts in production to avoid masking /app/dist
